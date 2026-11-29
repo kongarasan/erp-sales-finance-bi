@@ -166,7 +166,7 @@ def _invoices(rng: np.random.Generator, cust: pd.DataFrame, cc: pd.DataFrame) ->
 
 def _inject_defects(rng: np.random.Generator, cust: pd.DataFrame, inv: pd.DataFrame):
     log = {}
-    paid = inv.index[inv["payment_status"] == "PAID"].to_numpy()
+    paid = inv.index[inv["payment_status"] == "PAID"].to_numpy(copy=True)   # copy: pandas 3 returns a read-only array, which rng.shuffle rejects
     rng.shuffle(paid)
 
     # 1. ~2% of PAID invoices lose their payment_date (status still says PAID)
