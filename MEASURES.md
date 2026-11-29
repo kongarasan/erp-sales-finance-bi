@@ -6,7 +6,7 @@ Model assumptions (set these up first):
   `fact_invoice[invoice_date_key] → dim_date[date_key]` **active**, plus `due_date_key` and `payment_date_key`
   → `dim_date[date_key]` **inactive** (role-playing dates, activated per measure with `USERELATIONSHIP`).
 - Mark `dim_date` as a date table (column `full_date`), otherwise time-intelligence functions misbehave.
-- Put all measures in an empty `_Measures` table so they don't hang off a random table.
+- In this model the measures sit on `fact_invoice`. In a larger model, move them to an empty `_Measures` table so they don't hang off a random table.
 
 Do the cleaning first (dedupe invoice numbers, fix/flag the payment dates). These measures assume clean data.
 
@@ -52,7 +52,7 @@ CALCULATE (
 ```dax
 DSO =
 VAR _days      = 365
-VAR _lastDate  = MAX ( dim_date[full_date] )
+VAR _lastDate  = MAX ( fact_invoice[invoice_date] )
 VAR _grossTTM  =
     CALCULATE (
         SUM ( fact_invoice[gross_amount] ),
@@ -64,6 +64,7 @@ RETURN
 **Question:** On average, how many days of sales are tied up in unpaid invoices? (Lower means cash comes in faster.)
 Receivables include VAT, so the revenue in the denominator is gross too. `Open Receivables` is the balance on the
 dataset's as-of date, so read DSO at the latest date, or by customer or segment. Don't plot it as a historical trend.
+The trailing window is anchored to the latest **invoice** date, not `MAX ( dim_date[full_date] )`: the date dimension runs to 2027, so anchoring on it would put the 365-day window in a stretch with almost no invoices and the ratio would blow up.
 
 ### Overdue %
 ```dax
