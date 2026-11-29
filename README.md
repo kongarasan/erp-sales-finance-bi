@@ -4,6 +4,8 @@ This project generates a synthetic German B2B ERP dataset (customers, cost centr
 It loads the data into a Postgres star schema and adds analytics views for a Power BI report.
 The data is **deliberately dirty** so you can practise cleaning it.
 
+**What this demonstrates:** a Postgres star schema with a role-playing date dimension · SQL window functions for running YTD, year-over-year and Pareto share · DAX measures that handle filter context correctly (`CALCULATE`, `REMOVEFILTERS`, `USERELATIONSHIP`) · receivables metrics (DSO, ageing buckets, collection rate) · deliberately dirty source data to clean in Power Query.
+
 ## Dashboard
 
 Power BI report: open [`ERP_Reporting.pbip`](ERP_Reporting.pbip) in Power BI Desktop. It is stored as a Power BI Project (PBIR + TMDL), so it can be diffed in Git.
