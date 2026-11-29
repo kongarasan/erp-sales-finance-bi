@@ -7,11 +7,20 @@ DEFINE
     MEASURE 'public fact_invoice'[Revenue YoY %] =
         VAR _cur = [Revenue]
         VAR _py = [Revenue PY]
-        RETURN IF ( NOT ISBLANK ( _py ), DIVIDE ( _cur - _py, _py ) )
+        RETURN IF ( NOT ISBLANK ( _cur ) && NOT ISBLANK ( _py ), DIVIDE ( _cur - _py, _py ) )
+    MEASURE 'public fact_invoice'[Revenue YTD YoY %] =
+        VAR _end = MAX ( 'public fact_invoice'[invoice_date] )
+        VAR _start = DATE ( YEAR ( _end ), 1, 1 )
+        VAR _cur = CALCULATE ( [Revenue], DATESBETWEEN ( 'public dim_date'[full_date], _start, _end ) )
+        VAR _py = CALCULATE ( [Revenue], DATESBETWEEN ( 'public dim_date'[full_date], EDATE ( _start, -12 ), EDATE ( _end, -12 ) ) )
+        RETURN DIVIDE ( _cur - _py, _py )
     MEASURE 'public fact_invoice'[Open Receivables] =
         CALCULATE ( SUM ( 'public fact_invoice'[gross_amount] ), 'public fact_invoice'[payment_status] = "OPEN", REMOVEFILTERS ( 'public dim_date' ) )
     MEASURE 'public fact_invoice'[DSO] =
-        VAR _lastDate = MAX ( 'public dim_date'[full_date] )
+        // Anchor the trailing window to the latest INVOICE date, not MAX ( dim_date[full_date] ).
+        // dim_date runs to 2027, so anchoring on the dimension would put the 365-day window
+        // in a period with almost no invoices and blow up (or blank out) the ratio.
+        VAR _lastDate = MAX ( 'public fact_invoice'[invoice_date] )
         VAR _grossTTM = CALCULATE ( SUM ( 'public fact_invoice'[gross_amount] ), DATESINPERIOD ( 'public dim_date'[full_date], _lastDate, -365, DAY ) )
         RETURN DIVIDE ( [Open Receivables], _grossTTM ) * 365
     MEASURE 'public fact_invoice'[Overdue Amount] =
@@ -22,6 +31,9 @@ DEFINE
         DIVIDE ( CALCULATE ( SUM ( 'public fact_invoice'[gross_amount] ), 'public fact_invoice'[payment_status] = "PAID" ), [Revenue Gross] )
     MEASURE 'public fact_invoice'[Cash Collected] =
         CALCULATE ( SUM ( 'public fact_invoice'[gross_amount] ), USERELATIONSHIP ( 'public fact_invoice'[payment_date_key], 'public dim_date'[date_key] ) )
+    MEASURE 'public fact_invoice'[Invoice Count] = COUNTROWS ( 'public fact_invoice' )
+    MEASURE 'public fact_invoice'[Active Customers] = DISTINCTCOUNT ( 'public fact_invoice'[customer_key] )
+    MEASURE 'public fact_invoice'[Avg Invoice Value] = DIVIDE ( [Revenue], [Invoice Count] )
 EVALUATE
 SUMMARIZECOLUMNS (
     'public dim_date'[year],
