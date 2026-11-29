@@ -6,6 +6,8 @@ The data is **deliberately dirty** so you can practise cleaning it.
 
 **What this demonstrates:** a Postgres star schema with a role-playing date dimension · SQL window functions for running YTD, year-over-year and Pareto share · DAX measures that handle filter context correctly (`CALCULATE`, `REMOVEFILTERS`, `USERELATIONSHIP`) · receivables metrics (DSO, ageing buckets, collection rate) · deliberately dirty source data to clean in Power Query.
 
+**[What the data says](INSIGHTS.md)** — eight findings from this dataset, each with the decision it points to.
+
 ## Dashboard
 
 Power BI report: open [`ERP_Reporting.pbip`](ERP_Reporting.pbip) in Power BI Desktop. It is stored as a Power BI Project (PBIR + TMDL), so it can be diffed in Git.
